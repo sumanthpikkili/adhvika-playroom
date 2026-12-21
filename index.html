@@ -254,44 +254,26 @@ const library=volumes.map(([name,original,lines])=>{
  }
  return ids
 })
-function story(t,i=0){
- volume=library.findIndex(ids=>ids.includes(t))
- const count=tales[t].length
- stage(covers[t]);const [line,obj,hint,fx]=tales[t][i],p=make(m,'div','','paper')
- scene(p,volume===2||volume===9||i===6)
- if(volume===3||volume===9){
-  const sea=volume===3
-  p.style.background=sea?'linear-gradient(#66f5fe,#1474de 80%,#fdd878)':'linear-gradient(#160f51,#6037a3,#ff96ae)'
-  p.firstChild.remove()
-  for(let j=0;j<10;j++){
-   let dot=make(p,'div',sea?'🫧':'✦')
-   dot.style.cssText='position:absolute;color:#fff7ac;left:'+j*10+'%;top:'+(22+j*23%65)+'%;font-size:'+(3+j%4)+'vmin'
-   dot.animate([{translate:'0 0',opacity:.3},{translate:'1vw -14vh',opacity:1}],{duration:1800+j*210,iterations:Infinity,direction:'alternate'})
-  }
- }else if(t>=3)p.firstChild.style.filter='hue-rotate('+[0,-18,5,0,10,38,-8,15,-32,0][volume]+'deg)'
- make(p,'div',line+'<small>'+hint+'</small>','caption')
- let hero=actor(t<3||leads[t]==="👶🏽"||leads[t]==="🦕"?puppet(t!==0):'<span class="hero" style="font-size:23vmin">'+leads[t]+'</span>',30,60,b=>yay(b,'💕'),p)
- if(t===1&&i<5)hero.style.cssText+=';border-radius:50%;border:.7vmin solid white;background:#b9f9ff66;box-shadow:inset 0 0 5vmin white'
- hero.animate([{translate:'-52vw 0'},{translate:'0 0'}],{duration:1350,easing:'ease-out'})
- if(t===1&&i<5)hero.animate([{translate:'0 0'},{translate:'0 -10vh'}],{delay:1350,duration:2000,iterations:Infinity,direction:'alternate',easing:'ease-in-out'})
- let friend=actor(obj,72,57,b=>{
- if(t===0&&i===3)b.textContent=fx
- if(t>=3){
-  const moves=[['0 0','0 -13vh','0 0'],['0 0','-16vw 0','0 0'],['0 0','-9vw -10vh','0 0']]
-  hero.animate(moves[(i+t)%3].map((translate,j)=>({translate,rotate:j===1?'12deg':'0deg'})),900)
-  b.animate([{rotate:'0deg'},{rotate:i%2?'360deg':'-25deg'},{rotate:i%2?'360deg':'0deg'}],800)
- }
- yay(b,fx);b.animate([{translate:'0 0'},{translate:'-11vw -7vh'},{translate:'0 0'}],850)
- },p);friend.style.fontSize='21vmin'
- friend.animate([{translate:'38vw -6vh',rotate:i===1? '270deg':'20deg'},{translate:'0 0',rotate:'0deg'}],{duration:1650,easing:'ease-out'})
- friend.animate([{translate:'0 0'},{translate:'0 -3vh'}],{duration:1250,delay:1650,iterations:Infinity,direction:'alternate',easing:'ease-in-out'})
- if(!t&&[2,5,6].includes(i))actor(i===2?'🥚':'🐣',51,73,b=>yay(b,'✨'),p).style.fontSize='10vmin'
- function turn(step){note(4);if(i+step<0||i+step>=count)show();else story(t,i+step)}
- nav('‹',12,()=>turn(-1));nav('📚 '+(i+1)+' / '+count,50,()=>show());nav(i===count-1?'📚':'›',88,()=>turn(1))
- let start
- m.onpointerdown=e=>{start=e.clientX}
- m.onpointerup=e=>{let dx=e.clientX-start;if(Math.abs(dx)>55)turn(dx<0?1:-1)}
-}
+</script>
+<style>.vista{position:absolute;inset:0}
+.edge,.piece{position:absolute;transform:translate(-50%,-50%);line-height:1.1}
+.edge{top:60%;font-size:26vmin;pointer-events:none}
+.piece{filter:drop-shadow(0 .8vmin .3vmin #32183a25);z-index:2;pointer-events:none}
+.piece.live{pointer-events:auto;cursor:pointer}
+.piece.live:active{z-index:7}
+.piece .hero{font-size:23vmin}
+.piece.pick{background:#fff9d9;border:.6vmin solid white;border-radius:45%;padding:1.2vmin}
+.piece.spark{z-index:6;color:#ff4477}
+.piece.bubble,.piece.ring{width:35vmin;height:35vmin;border-radius:50%;border:.6vmin solid white;box-shadow:inset -1vmin -2vmin 3vmin #eab5ff99,inset 1vmin 2vmin 3vmin #fff9}
+.piece.ring{height:8vmin}
+.piece.twin{scale:-1 1;transform:translate(50%,-50%);background:#cefaff;border:1vmin solid #ffc047;border-radius:50%}
+.paper .caption{top:2%;font-size:3.2vmin;pointer-events:none}
+.paper .caption small{font-size:2.65vmin}
+.prop.live{animation:hintGlow 2s ease-in-out infinite}
+@keyframes hintGlow{50%{filter:drop-shadow(0 0 1.3vmin #fff4ae)}}
+</style>
+<script src="./stage.js"></script>
+<script>
 show()
 </script>
 
