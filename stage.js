@@ -199,7 +199,7 @@ function story(t,i=0){
  function turn(d){note(4);if(i+d<0||i+d>=count)showShelf();else story(t,i+d)}
  function finish(){
   if(done)return
-  done=true;hint.textContent=i===count-1?'The end  ♥  Choose another story':'Beautifully done!  Turn the page  →'
+  done=true;hint.textContent=i===count-1?'The end  ♥  Choose another story':'Hold the scenery to call a little friend!'
   next.style.background='#ffdc54';jump(next,2)
   ;[4,7,9].forEach((v,k)=>later(()=>note(v),k*140))
  }
@@ -217,8 +217,32 @@ function story(t,i=0){
    }
   }
  }
- m.onpointerdown=e=>{start=e.clientX}
- m.onpointerup=e=>{let dx=e.clientX-start;if(performance.now()-opened>500&&Math.abs(dx)>55)turn(dx<0?1:-1)}
+ const draw=wonders({p,h,t,i,sprite,motion,touch,jump,cap})
+ p.onpointerdown=e=>{
+  if(e.target.closest('.live'))return
+  p.setPointerCapture(e.pointerId)
+  const x=e.clientX,y=e.clientY
+  let last=0,painting=false,guide
+  const summon=setTimeout(()=>{
+   if(!p.isConnected||!p.hasPointerCapture(e.pointerId))return
+   painting=true;guide=inviteGuide(p,volume,x,y);draw(x,y)
+  },420)
+  p.onpointercancel=()=>{clearTimeout(summon);guide?.bye()}
+  p.onpointermove=ev=>{
+   if(!p.hasPointerCapture(ev.pointerId))return
+   if(Math.abs(ev.clientX-x)>35)clearTimeout(summon)
+   guide?.follow(ev.clientX,ev.clientY)
+   if(!painting&&Math.abs(ev.clientY-y)>18&&Math.abs(ev.clientX-x)<40)painting=true
+   if(painting&&performance.now()-last>100){draw(ev.clientX,ev.clientY);last=performance.now()}
+  }
+  p.onpointerup=ev=>{
+   if(!p.hasPointerCapture(ev.pointerId))return
+   clearTimeout(summon);guide?.bye()
+   const dx=ev.clientX-x
+   if(!painting&&performance.now()-opened>500&&Math.abs(dx)>55)turn(dx<0?1:-1)
+   else if(!painting)draw(ev.clientX,ev.clientY)
+  }
+ }
  touch(h,()=>{jump(h);note(t%10);dots(h,'♥',3)})
  function regular(){
   const groups=[
