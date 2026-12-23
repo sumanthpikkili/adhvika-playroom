@@ -91,8 +91,8 @@ function yay(b,z='⭐'){
  ;[0,4,7].forEach((j,i)=>later(()=>note(j),120*i))
 }
 const covers=['Dino’s little egg','Baby’s bubble ride','Moonlight farm']
-icons.splice(0,12,'🫧','🦕','🧽','👶🏽','🥣','🎨','🐠','🥁','🎈','🚌','🌻','⭐')
-const games=['Bubble bay','Baby dino','Farm bath','Peekaboo','Snack chef','Magic paint','Fish feast','Animal band','Balloon match','Little bus','Grow a garden','Star pictures']
+icons.splice(0,12,'🫧','🦕','🧽','👶🏽','🥣','🎨','🐠','🥁','🎈','🚌','🌻','⭐','🦖','👒','🐸','🍦','✨','🐮')
+const games=['Bubble bay','Baby dino','Farm bath','Peekaboo','Snack chef','Magic paint','Fish feast','Animal band','Balloon match','Little bus','Grow a garden','Star pictures','Dino dig','Dress up','Frog hop','Ice cream','Firefly jar','Farm twins']
 show=function(k=-1){
  stage('Adhvika’s Playroom')
  if(k<0){
@@ -116,14 +116,18 @@ show=function(k=-1){
  m.onpointerup=e=>{if(Math.abs(e.clientX-start)>60)shift(e.clientX<start?1:-1)}
  return
  }
- let labels=games.slice(6*shelf,6*shelf+6)
- labels.forEach((name,i)=>{
- let j=i+shelf*6,b=make(d,'button','<b>'+ (shelf===2?['🦕','👶🏽','🌙'][i]:icons[j])+'</b><small>'+name+'</small>')
+ const offset=shelf===3?12:shelf*6
+ games.slice(offset,offset+6).forEach((name,i)=>{
+ let j=i+offset,b=make(d,'button','<b>'+icons[j]+'</b><small>'+name+'</small>')
  let [l,c,s]=palette[(i+shelf)%6];b.style.cssText='--light:'+l+';--deep:'+c+';--shadow:'+s
- b.firstChild.style.animationDelay=-.5*i+'s';b.onclick=()=>shelf===2?story(i):show(j)
+ b.firstChild.style.animationDelay=-.5*i+'s';b.onclick=()=>show(j)
  })
- if(shelf===2){d.style.gridTemplateColumns='repeat(3,1fr)';d.style.gridTemplateRows='1fr';d.style.inset='15% 2% 24%'}
- ;['🐣 Play','🎨 More','📚 Stories'].forEach((t,i)=>{let b=nav(t,18+i*32,()=>{shelf=i;show()});if(shelf===i)b.style.background='#ffe34f'})
+ ;['🐣 Play','🎨 More','🦖 New','📚 Stories'].forEach((t,i)=>{
+  const group=[0,1,3,2][i]
+  const b=nav(t,12.5+i*25,()=>{shelf=group;show()})
+  b.style.cssText+=';width:23%;padding:0;font-size:3vmin'
+  if(shelf===group)b.style.background='#ffe34f'
+ })
  return
  }
  play(k)

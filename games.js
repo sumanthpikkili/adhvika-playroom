@@ -2,7 +2,7 @@
 function play(k,round=0){
  stage(games[k])
  const id=session,field=make(m,'div','','playfield')
- const scenes=[3,0,4,1,8,6,3,5,7,7,6,9]
+ const scenes=[3,0,4,1,8,6,3,5,7,7,6,9,0,1,6,8,9,4]
  landscape(field,scenes[k],k,round)
  const colors=['#ff6284','#ff993d','#ffcf38','#35ce92','#52bdf6','#9977f3']
  const friends=['🐰','🐷','🐻','🐱','🐼','🐵','🐥','🐶','🐸','🐯']
@@ -341,5 +341,143 @@ function play(k,round=0){
   }
   field.onpointerdown=e=>{field.setPointerCapture(e.pointerId);connect(e)}
   field.onpointermove=e=>{if(e.buttons)connect(e)}
+ }
+ // Dig through six patches of sand. A single touch clears a whole patch.
+ if(k===12){
+  clue('Brush away the sand  🦴')
+  const dino=puppetAt('🦕',50,51,37)
+  dino.style.filter='hue-rotate('+round*79+'deg)'
+  const pit=toy('',50,51,12,'sandpit')
+  const tiles=Array.from({length:6},(_,j)=>{
+   const tile=make(pit,'div',['🪨','🌿','🐾','🦴','🍂','🪨'][j])
+   tile.style.background=['#f6bf67','#eaa055','#ffce80'][j%3]
+   return tile
+  })
+  const brush=toy('🖌️',50,89,10,'dust')
+  function dig(e){
+   const [x,y]=point(e);place(brush,x,y)
+   const r=pit.getBoundingClientRect(),u=(e.clientX-r.left)/r.width,v=(e.clientY-r.top)/r.height
+   if(u<0||u>=1||v<0||v>=1)return
+   const tile=tiles[Math.floor(u*3)+3*Math.floor(v*2)]
+   if(tile.dataset.gone)return
+   tile.dataset.gone=1
+   tile.animate([{scale:1},{scale:.1,rotate:'32deg',opacity:0}],360,{fill:'forwards'})
+   burst(brush,'🌟',3);note(tiles.filter(t=>t.dataset.gone).length)
+   if(tiles.every(t=>t.dataset.gone)){brush.remove();bounce(dino);win(dino,'🦴')}
+  }
+  field.onpointerdown=e=>{field.setPointerCapture(e.pointerId);dig(e)}
+  field.onpointermove=e=>{if(e.buttons)dig(e)}
+ }
+ if(k===13){
+  clue('Choose a hat, outfit and friend')
+  const baby=puppetAt('👶🏽',50,46,38)
+  const options=[['👑','👒','🎀','🎩','🧢'],['👗','👕','🦺','👚'],['🧸','🐰','🐣','🦕','🐶']]
+  const layers=[toy('',50,25,12),toy('',50,57,14),toy('',73,58,15)]
+  layers[0].style.top='calc(46% - 15vmin)';layers[1].style.top='calc(46% + 11vmin)'
+  const selected=[-1,-1,-1]
+  options.forEach((items,i)=>{
+   const change=()=>{
+    const n=selected[i]=(selected[i]+1)%items.length
+    layers[i].textContent=items[n];bounce(layers[i]);note(2*i+n)
+    if(selected.every(num=>num>=0)){clue('Tap Baby to dance  🎵');burst(baby,'💖',3)}
+   }
+   dock(items[0],22+i*28,change)
+  })
+  tap(baby,()=>{
+   ;[baby,...layers].forEach(el=>el.animate([{translate:'0 0'},{translate:'-4vmin -3vmin'},{translate:'0 0'},{translate:'4vmin -3vmin'},{translate:'0 0'}],1200))
+   burst(baby,'🎵');[2,4,7,4].forEach((n,i)=>later(()=>note(n),i*260))
+  })
+ }
+ if(k===14){
+  clue('Hop to the flowers  🌸')
+  make(field,'div','','pond')
+  const spots=[[17,80],[49,72],[80,81],[81,43],[52,31],[19,40]]
+  if(round%2)spots.reverse()
+  const pads=spots.map(([x,y])=>toy('',x,y,9,'lily'))
+  const frog=toy('🐸',...spots[0],13,'hopper')
+  let index=0
+  function light(){
+   pads[index].textContent=pick(['🌸','🌼','🌺'])
+   pads[index].classList.add('blooming')
+  }
+  function hop(){
+   if(finished)return
+   pads[index].classList.remove('blooming');pads[index].textContent=''
+   const target=spots[index]
+   place(frog,...target)
+   frog.animate([{translate:'0 0'},{translate:'0 -10vmin',scale:1.2},{translate:'0 0'}],480)
+   note(index+1);burst(pads[index],'💦',3)
+   if(++index===spots.length)win(frog,'🦋');else light()
+  }
+  pads.forEach((pad,i)=>tap(pad,()=>{if(i===index)hop();else if(!finished)bounce(pads[index])}))
+  tap(frog,hop);index=1;light()
+ }
+ if(k===15){
+  clue('Stack three scoops  🍦')
+  const cone=toy('',50,66,12,'cone')
+  let scoops=0
+  const flavors=mix(['🍓','🫐','🥭','🥝','🍫','🍇']).slice(0,4)
+  const paint={'🍓':'#ff8fa9','🫐':'#89a7ff','🥭':'#ffb937','🥝':'#87d779','🍫':'#a96346','🍇':'#c08bff'}
+  const tray=pickRow(flavors,()=>{})
+  tray.forEach((el,j)=>drag(el,(x,y)=>place(el,x,y),(x,y,tapped)=>{
+   place(el,(j+.5)*25,85)
+   if(finished||(!tapped&&y>76))return
+   const flavor=flavors[j],scoop=toy(flavor,50,55-12*scoops,7,'scoop')
+   scoop.style.top='calc(66% - '+(12+9*scoops)+'vmin)'
+   scoop.style.backgroundColor=paint[flavor]
+   scoop.animate([{translate:'0 -16vmin'},{translate:'0 0'},{scale:1.1},{scale:1}],480)
+   note(2+scoops*2)
+   if(++scoops===3){
+    const cherry=toy('🍒',50,21,9);cherry.style.top='calc(66% - 36vmin)';bounce(cherry);win(scoop,'✨')
+   }
+  }))
+ }
+ if(k===16){
+  clue('Catch the glowing bugs  ✨')
+  const jar=toy('',50,74,10,'jar')
+  const bugs=Array.from({length:5},(_,i)=>{
+   const el=toy('🪲',0,0,7,'firefly')
+   const q={el,caught:false}
+   function catchOne(){
+    if(q.caught)return
+    q.caught=true;note(2+i);burst(el,'✨',3)
+    el.style.transition='top .55s ease,left .55s ease,font-size .55s';el.style.fontSize='3vmin'
+    place(el,45+5*(i%3),69+Math.floor(i/3)*10)
+    jar.style.background='rgba(255,241,124,'+bugs.filter(a=>a.caught).length*.13+')'
+    if(bugs.every(a=>a.caught))win(jar,'🌟')
+   }
+   tap(el,catchOne);q.catchOne=catchOne;return q
+  })
+  tap(jar,()=>bugs.find(q=>!q.caught)?.catchOne())
+  tick((dt,t)=>bugs.forEach(({el,caught},i)=>{
+   if(!caught)place(el,13+18*i+5*Math.sin(t+i),36+14*Math.sin(t*.9+3*i))
+  }))
+ }
+ if(k===17){
+  clue('Find the twins  🐮 🐮')
+  const animals=mix(['🐮','🐷','🐔','🐑','🐴','🐰']).slice(0,round?3:2)
+  let first=null,busy=true,pairs=0
+  const cols=animals.length
+  const cards=mix([...animals,...animals]).map((s,j)=>{
+   const card=toy(s,50/cols+j%cols*100/cols,34+Math.floor(j/cols)*41,15,'farmcard')
+   function flip(symbol){
+    card.textContent=symbol
+    card.animate([{scale:'0.2 1'},{scale:'1 1'}],220)
+   }
+   tap(card,()=>{
+    if(busy||card.dataset.paired||first===card)return
+    flip(s);note(2+animals.indexOf(s)*2)
+    if(!first){first=card;return}
+    const prev=first;first=null
+    if(prev.textContent===s){
+     prev.dataset.paired=card.dataset.paired=1;burst(card)
+     if(++pairs===cols)win(card)
+    }else{
+     busy=true;later(()=>{prev.textContent='🌻';flip('🌻');busy=false},1200)
+    }
+   })
+   return card
+  })
+  later(()=>{cards.forEach(el=>el.textContent='🌻');busy=false},2200)
  }
 }
